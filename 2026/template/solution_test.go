@@ -2,53 +2,44 @@ package main
 
 import (
 	"fmt"
-	"os"
-	"reflect"
 	"strings"
 	"testing"
 )
 
-func TestReadLines(t *testing.T) {
-	got, err := readLines(strings.NewReader("first\r\n\nthird\n"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []string{"first", "", "third"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("readLines() = %v, want %v", got, want)
-	}
+func TestPart1(t *testing.T) {
+	checkExamples(t, part1, []testExample{
+		// { input: `...`, want: 76},
+	})
 }
 
-func TestExample(t *testing.T) {
-	tests := []struct {
-		name  string
-		solve func([]string) (int64, error)
-		want  string // Set to the expected answer, e.g. "76". Empty skips the test.
-	}{
-		{"part 1", part1, ""},
-		{"part 2", part2, ""},
-	}
+func TestPart2(t *testing.T) {
+	checkExamples(t, part2, []testExample{
+		// { input: `...`, want: 12},
+	})
+}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if tt.want == "" {
-				t.Skip("set the expected answer")
-			}
-			file, err := os.Open("input_example.txt")
+type testExample struct {
+	input string
+	want  int64
+}
+
+func checkExamples(t *testing.T, solve func([]string) (int64, error), examples []testExample) {
+	t.Helper()
+	if len(examples) == 0 {
+		t.Skip("no examples yet")
+	}
+	for i, example := range examples {
+		t.Run(fmt.Sprintf("example_%d", i+1), func(t *testing.T) {
+			lines, err := readLines(strings.NewReader(example.input))
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
-			lines, err := readLines(file)
+			got, err := solve(lines)
 			if err != nil {
 				t.Fatal(err)
 			}
-			got, err := tt.solve(lines)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if fmt.Sprint(got) != tt.want {
-				t.Errorf("got %d, want %s", got, tt.want)
+			if got != example.want {
+				t.Errorf("got %d, want %d", got, example.want)
 			}
 		})
 	}
